@@ -428,10 +428,10 @@ const STEPS = [
   { title: '学校概况', qs: [
     { id: 'school', type: 'text', label: '学校全称', req: true, max: 40, ph: '请填写公章上的名称' },
     { id: 'province', type: 'picker', label: '所在省份', req: true, opts: PROVINCES.map(p => [p, p]) },
-    { id: 'level', type: 'one', label: '办学层次', req: true, opts: [['zz', '中等职业学校'], ['gz', '高职专科'], ['zb', '职业本科'], ['other', '其他']] },
+    { id: 'level', type: 'one', label: '办学层次', req: true, opts: [['gz', '高职专科'], ['zb', '职业本科'], ['other', '其他']] },
     { id: 'shuanggao', type: 'one', label: '“双高”建设情况', req: true, opts: [['s2', '第二期“双高”建设学校'], ['g2', '第二期“双高”建设专业群'], ['p1', '仅入选第一期'], ['prov', '省级高水平建设单位'], ['no', '以上都不是'], ['unk', '不确定']] },
     { id: 'role', type: 'one', label: '您的岗位', req: true, opts: [['lead', '校领导'], ['intl', '国际交流部门'], ['dept', '二级学院或专业负责人'], ['admin', '教务、科研、发展规划等部门'], ['other', '其他']] },
-    { id: 'fields', type: 'multi', label: '学校的优势专业领域', req: true, max: 3, opts: FIELDS }
+    { id: 'fields', type: 'multi', label: '学校的优势专业领域', req: true, min: 3, opts: FIELDS }
   ] },
   { title: '出海现状', qs: [
     { id: 'stage', type: 'one', label: '国际化办学目前到哪一步', req: true, opts: [['none', '还没有启动'], ['plan', '正在调研或规划'], ['some', '已有1至2个项目'], ['many', '已有3个及以上项目']] },
@@ -449,7 +449,7 @@ const STEPS = [
   { title: '条件与障碍', qs: [
     { id: 'when', type: 'one', label: '计划什么时候启动', req: true, opts: [['h', '6个月内'], ['y', '6至12个月'], ['l', '1至2年'], ['no', '暂无计划']] },
     { id: 'support', type: 'one', label: '校内推进程度', req: true, opts: [['listed', '已列入学校年度计划或任务书'], ['lead', '校领导已提出要求'], ['dept', '部门在自行了解'], ['none', '还没有讨论']] },
-    { id: 'budget', type: 'one', label: '年度预算大致范围', hint: '选填，仅用于设计合适的服务档次', opts: [['a', '10万元以下'], ['b', '10万至50万元'], ['c', '50万至100万元'], ['d', '100万元以上'], ['tbd', '还没有确定']] },
+    { id: 'budget', type: 'one', label: '国际化工作的年度预算大致在哪个区间', hint: '选填，估算即可，仅用于设计合适的服务档次', opts: [['b10', '10万元以下'], ['b30', '10万元以上，不足30万元'], ['b50', '30万元以上，不足50万元'], ['b100', '50万元以上，不足100万元'], ['b200', '100万元以上，不足200万元'], ['b200p', '200万元及以上'], ['tbd', '还没有确定']] },
     { id: 'fund', type: 'multi', label: '可能的经费来源', hint: '选填', opts: [['sg', '“双高”等专项资金'], ['self', '学校自筹'], ['ent', '企业共同投入'], ['gov', '地方政府支持'], ['unk', '不清楚']], solo: 'unk' },
     { id: 'lang', type: 'one', label: '能用外语授课的专业教师', opts: [['0', '没有'], ['1', '1至5人'], ['2', '6至20人'], ['3', '20人以上'], ['unk', '不清楚']] },
     { id: 'block', type: 'multi', label: '目前最大的障碍', hint: '最多选3项', req: true, max: 3, opts: [['partner', '缺少可靠的海外伙伴'], ['money', '经费不足或不好列支'], ['people', '缺少外语和国际化师资'], ['approve', '审批和出国手续复杂'], ['policy', '不了解对方国家的政策'], ['std', '标准和课程难以被对方采用'], ['risk', '担心安全和法律风险'], ['will', '校内认识不统一'], ['other', '其他']] },
@@ -495,6 +495,7 @@ function clean(a, qs) {
       if (typeof o === 'string' && o.trim()) data[q.id + '_other'] = o.trim().slice(0, 50)
     }
     if (q.req && !picked) errors[q.id] = q.opts ? '请选择' : '请填写'
+    else if (q.min && picked && picked.length < q.min) errors[q.id] = '至少选' + q.min + '项，还差' + (q.min - picked.length) + '项'
   })
   if (data.school && data.school.length < 4) errors.school = '请填写学校全称'
   return { data, errors }
@@ -711,7 +712,7 @@ module.exports = {
   score: { // 满分100
     when: { h: 30, y: 20, l: 10, no: 0 },
     support: { listed: 25, lead: 15, dept: 5, none: 0 },
-    budget: { d: 25, c: 20, b: 15, a: 8, tbd: 5 },
+    budget: { b200p: 25, b200: 23, b100: 20, b50: 16, b30: 12, b10: 8, tbd: 5 },
     perNeed: 2,       // 每项需求加2分，最多10分
     contactAgreed: 10
   },
@@ -774,7 +775,7 @@ Page({
       const v = a[q.id], list = Array.isArray(v) ? v : v ? [v] : []
       return {
         id: q.id, type: q.type, label: q.label, req: !!q.req, max: q.max || -1, ph: q.ph || '', err: this.errors[q.id] || '',
-        hint: q.hint || (q.type === 'multi' ? (q.max ? '最多选' + q.max + '项' : '可多选') : ''),
+        hint: q.hint || (q.type === 'multi' ? (q.min ? '至少选' + q.min + '项' : q.max ? '最多选' + q.max + '项' : '可多选') : ''),
         value: q.type === 'picker' ? S.labelOf(q, v) : (v || ''), names: q.type === 'picker' ? q.opts.map(o => o[1]) : [],
         index: q.type === 'picker' ? Math.max(0, q.opts.findIndex(o => o[0] === v)) : 0,
         opts: q.type === 'picker' ? [] : (q.opts || []).map(o => ({ c: o[0], t: o[1], on: list.indexOf(o[0]) >= 0, no: q.type === 'rank' ? list.indexOf(o[0]) + 1 : 0 })),
@@ -972,7 +973,7 @@ const store = {
 };
 
 // 模拟云数据库
-let DB = store.get('db') || {}, user = 'me';
+let DB = store.get('db2') || {}, user = 'me';
 const table = n => DB[n] = DB[n] || {};
 const query = (n, f, o) => ({
   where: g => query(n, g, o), orderBy: () => query(n, f, { ...o, sort: 1 }), skip: k => query(n, f, { ...o, k }), limit: l => query(n, f, { ...o, l }),
@@ -1007,7 +1008,7 @@ const cloud = need('/x')('/cloud/index.js'), S = need('/x')('/survey.js');
 async function call(d) {
   if (d.action === 'export') return { ok: false, msg: '网页测试版不能导出 Excel，小程序里可以导出' };
   const r = await cloud.main(copy(d));
-  store.set('db', DB);
+  store.set('db2', DB);
   return copy(r);
 }
 // 虚构院校，只用来展示后台
@@ -1021,7 +1022,7 @@ async function seed() {
       if (q.type === 'text') a.school = '虚构职业学院' + String.fromCharCode(65 + i);
       if (!q.opts) return;
       const pool = q.opts.filter(o => o[0] !== 'other' && o[0] !== q.solo).map(o => o[0]);
-      if (q.type === 'multi' || q.type === 'rank') { const n = 1 + rnd(q.max || 4), v = []; while (v.length < n) { const c = pool[rnd(pool.length)]; if (!v.includes(c)) v.push(c) } a[q.id] = v } else a[q.id] = pool[rnd(pool.length)];
+      if (q.type === 'multi' || q.type === 'rank') { const n = q.min ? q.min + rnd(3) : 1 + rnd(q.max || 4), v = []; while (v.length < n) { const c = pool[rnd(pool.length)]; if (!v.includes(c)) v.push(c) } a[q.id] = v } else a[q.id] = pool[rnd(pool.length)];
     });
     user = 's' + i; const c = i % 4 > 0;
     await call({ action: 'submit', answers: a, contact: c ? { name: '虚构人员', title: '国际处', phone: '00000000000' } : null, consent: { submit: true, contact: c, research: i % 3 > 0 }, channel: 'demo' });
