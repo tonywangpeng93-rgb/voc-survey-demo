@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>职业院校国际化需求摸底（测试版）</title>
+<meta name="claude:search" content="职业院校国际化需求摸底问卷的网页测试版，模拟微信小程序。分五步填写学校概况、出海现状、服务需求、条件与障碍和授权，提交后可在后台查看虚构院校数据、意向评分和需求统计。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--r:calc(min(100vw,430px) / 750)}
+*{box-sizing:border-box}
+body{margin:0;background:#D9E1E6}
+#phone{width:100%;max-width:430px;margin:0 auto;min-height:100vh;background:#F2F5F7}
+#test{background:#FFE9A8;color:#4A3600;padding:8px 14px;font:14px/1.5 -apple-system,"PingFang SC",sans-serif}
+#nav{display:flex;align-items:center;height:46px;background:#0F3D56;color:#fff;font:600 17px -apple-system,"PingFang SC",sans-serif}
+#nav button{width:46px;height:46px;border:0;background:none;color:#fff;font-size:24px}
+#nav span{flex:1;text-align:center;margin-right:46px}
+view,picker{display:block}
+#app button{border:0;font-family:inherit}
+input,textarea{font-family:inherit;color:inherit}
+textarea{resize:vertical}
+picker{position:relative}
+picker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+picker:focus-within .field,input:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:2px solid #0B6085;outline-offset:1px}
+[role=button]{cursor:pointer}
+#toast{position:fixed;top:45%;left:50%;transform:translateX(-50%);background:#17262F;color:#fff;padding:12px 18px;border-radius:8px;font:15px/1.5 sans-serif;z-index:9;max-width:80vw}
+dialog{border:0;border-radius:10px;padding:22px;width:min(86vw,340px);font:16px/1.6 -apple-system,"PingFang SC",sans-serif;color:#17262F;background:#fff}
+dialog b{display:block;margin-bottom:6px}
+dialog div{display:flex;gap:10px;margin-top:18px}
+dialog button{flex:1;height:44px;border:0;border-radius:8px;font-size:16px;background:#C8451F;color:#fff}
+dialog button.no{background:#E3EAEE;color:#0F3D56}
+ #app { background: #F2F5F7; color: #17262F; font-size: calc(var(--r) * 30); line-height: 1.55; font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+view, text, input, textarea, button { box-sizing: border-box; }
+.btn { display: flex; align-items: center; justify-content: center; height: calc(var(--r) * 96); border-radius: calc(var(--r) * 12); background: #C8451F; color: #fff; font-size: calc(var(--r) * 32); font-weight: 600; }
+.btn.ghost { background: #fff; color: #0F3D56; border: calc(var(--r) * 2) solid #B9C7D0; }
+.btn.off { background: #A9B5BD; }
+.card { background: #fff; border-radius: calc(var(--r) * 12); padding: calc(var(--r) * 32); margin-bottom: calc(var(--r) * 24); }
+.muted { color: #566873; font-size: calc(var(--r) * 26); }
+.link { color: #0B6085; text-decoration: underline; }
+.warn { background: #FDE9E3; color: #8F2A0D; padding: calc(var(--r) * 20) calc(var(--r) * 28); font-size: calc(var(--r) * 26); }
+.field { width: 100%; min-height: calc(var(--r) * 92); padding: 0 calc(var(--r) * 24); background: #F2F5F7; border: calc(var(--r) * 2) solid #CBD6DD; border-radius: calc(var(--r) * 10); font-size: calc(var(--r) * 30); }
+.err { color: #B3300F; font-size: calc(var(--r) * 26); margin-top: calc(var(--r) * 10); }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: calc(var(--r) * 20); padding: calc(var(--r) * 20) calc(var(--r) * 32) calc(calc(var(--r) * 20) + env(safe-area-inset-bottom)); background: #fff; border-top: calc(var(--r) * 2) solid #DDE5EA; }
+.bar .btn { flex: 1; }
+
+#app .bar{max-width:430px;margin:0 auto;z-index:3}
+</style><style id="pagecss"></style></head><body>
+<div id="phone">
+<div id="test">网页测试版：答案只存在你自己的浏览器里，不会发给任何人。请勿填写真实联系方式。</div>
+<div id="nav"><button id="back" aria-label="返回">‹</button><span id="ttl"></span></div>
+<div id="app"></div>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><b></b><p style="margin:0"></p><div><button class="no">取消</button><button class="yes">确定</button></div></dialog>
+<template id="t-home">
+<view class="warn" wx:if="{{unfinished}}">还不能对外发布：请先在 config.js 里填好带【】的内容。</view>
+<view class="hero">
+  <view class="title">{{config.title}}</view>
+  <view class="lead">了解贵校国际化办学的现状和需求，用来设计合适的合作项目和服务。</view>
+  <view class="org">{{config.company}}</view>
+  <view class="org">{{config.partner}}　联合发起</view>
+</view>
+<view class="wrap">
+  <view class="route">
+    <view class="stop" wx:for="{{steps}}" wx:key="n">
+      <view class="dot">{{item.n}}</view>
+      <view class="name">{{item.title}}</view>
+    </view>
+  </view>
+  <view class="facts">
+    <view>约8分钟，建议由国际交流部门或分管校领导填写。</view>
+    <view>可以中途退出，答案会保存在这台手机上。</view>
+    <view>不留联系方式也能提交。</view>
+    <view wx:if="{{deadline}}">截止时间：{{deadline}}</view>
+  </view>
+  <view class="done" wx:if="{{mine}}">您已在 {{mine.updatedAt}} 提交过，可以继续修改。</view>
+  <view class="btn {{closed ? 'off' : ''}}" bindtap="start">{{closed ? '本次摸底已截止' : draft ? '继续填写' : mine ? '修改答卷' : '开始填写'}}</view>
+  <view class="foot">
+    <text class="link" bindtap="notice">信息处理说明</text>
+    <text class="link" bindtap="admin">工作人员入口</text>
+  </view>
+</view>
+</template>
+<template id="t-form">
+<view class="top">
+  <view class="track"><view class="fill" style="width: {{(step + 1) / total * 100}}%"></view></view>
+  <view class="head"><text class="h">{{title}}</text><text class="muted">第{{step + 1}}步，共{{total}}步</text></view>
+</view>
+<view class="body">
+  <view class="card" wx:for="{{qs}}" wx:key="id" id="q-{{item.id}}">
+    <view class="label">{{item.label}}<text class="req" wx:if="{{item.req}}">必答</text></view>
+    <view class="muted" wx:if="{{item.hint}}">{{item.hint}}</view>
+    <view class="ctl">
+      <input wx:if="{{item.type == 'text'}}" class="field" value="{{item.value}}" maxlength="{{item.max}}" placeholder="{{item.ph}}" data-id="{{item.id}}" bindinput="input" />
+      <textarea wx:elif="{{item.type == 'area'}}" class="field area" value="{{item.value}}" maxlength="{{item.max}}" placeholder="{{item.ph}}" data-id="{{item.id}}" bindinput="input"></textarea>
+      <picker wx:elif="{{item.type == 'picker'}}" range="{{item.names}}" value="{{item.index}}" data-id="{{item.id}}" bindchange="pick">
+        <view class="field pick">{{item.value || '请选择'}}</view>
+      </picker>
+      <view wx:else class="opts {{item.type == 'one' ? 'col' : ''}}">
+        <view wx:for="{{item.opts}}" wx:for-item="o" wx:key="c" class="opt {{o.on ? 'on' : ''}}" data-id="{{item.id}}" data-c="{{o.c}}" bindtap="tap"><text class="no" wx:if="{{o.no}}">{{o.no}}</text>{{o.t}}</view>
+      </view>
+      <input wx:if="{{item.other}}" class="field gap" value="{{item.otherText}}" maxlength="50" placeholder="其他：请简要说明（选填）" data-id="{{item.id}}_other" bindinput="input" />
+    </view>
+    <view class="err" wx:if="{{item.err}}">{{item.err}}</view>
+  </view>
+
+  <view wx:if="{{last}}">
+    <view class="card">
+      <view class="label">是否需要我们联系您</view>
+      <view class="check" data-id="contact" bindtap="toggle"><view class="box {{consent.contact ? 'on' : ''}}">{{consent.contact ? '✓' : ''}}</view><view class="ct">同意{{company}}{{share ? '和' + partner : ''}}就国际化合作事宜联系我，包括介绍收费服务和报价<view class="muted">选填。不勾选就不需要留联系方式。</view></view></view>
+      <view wx:if="{{consent.contact}}">
+        <input class="field gap" placeholder="姓名" value="{{contact.name}}" maxlength="20" data-id="name" bindinput="contactInput" />
+        <view class="err" wx:if="{{cerr.name}}">{{cerr.name}}</view>
+        <input class="field gap" placeholder="部门和职务" value="{{contact.title}}" maxlength="40" data-id="title" bindinput="contactInput" />
+        <view class="err" wx:if="{{cerr.title}}">{{cerr.title}}</view>
+        <input class="field gap" type="text" placeholder="手机或办公电话" value="{{contact.phone}}" maxlength="20" data-id="phone" bindinput="contactInput" />
+        <view class="err" wx:if="{{cerr.phone}}">{{cerr.phone}}</view>
+        <input class="field gap" placeholder="微信号（选填）" value="{{contact.wechat}}" maxlength="40" data-id="wechat" bindinput="contactInput" />
+      </view>
+    </view>
+    <view class="card">
+      <view class="label">是否可以用于研究</view>
+      <view class="check" data-id="research" bindtap="toggle"><view class="box {{consent.research ? 'on' : ''}}">{{consent.research ? '✓' : ''}}</view><view class="ct">同意将答卷去掉校名和联系方式后，用于调研报告和学术论文<view class="muted">选填。不勾选不影响提交。</view></view></view>
+    </view>
+    <view class="card">
+      <view class="check first" data-id="submit" bindtap="toggle"><view class="box {{consent.submit ? 'on' : ''}}">{{consent.submit ? '✓' : ''}}</view><view class="ct">我已阅读信息处理说明，同意提交本问卷<text class="req">必选</text></view></view>
+      <view class="link more" bindtap="notice">查看信息处理说明</view>
+      <view class="err" wx:if="{{cerr.submit}}">{{cerr.submit}}</view>
+    </view>
+  </view>
+</view>
+<view class="bar">
+  <view class="btn ghost" bindtap="prev">{{step ? '上一步' : '返回'}}</view>
+  <view wx:if="{{last}}" class="btn {{busy ? 'off' : ''}}" bindtap="submit">{{busy ? '正在提交' : '提交答卷'}}</view>
+  <view wx:else class="btn" bindtap="next">下一步</view>
+</view>
+</template>
+<template id="t-done">
+<view class="wrap">
+  <view class="t">答卷已提交，谢谢您</view>
+  <view class="p">需要修改时，用同一个微信重新打开小程序即可。</view>
+  <view class="p">如果想撤回答卷，可以在“信息处理说明”页删除。</view>
+  <view class="p">有问题请联系{{config.contactName}}：{{config.contactPhone}}</view>
+  <button class="btn share" open-type="share">转发给其他院校</button>
+  <view class="btn ghost" bindtap="home">返回首页</view>
+</view>
+</template>
+<template id="t-notice">
+<view class="wrap">
+  <view class="h">谁在收集</view>
+  <view class="p">本问卷由{{config.company}}和{{config.partner}}联合发起。{{config.company}}负责保存和处理信息。</view>
+  <view class="h">收集什么</view>
+  <view class="p">学校的国际化办学情况和需求、您的岗位类别，以及用于识别是否重复提交的微信用户标识。只有您同意我们联系时，才收集姓名、部门和职务、电话和微信号。</view>
+  <view class="h">用来做什么</view>
+  <view class="p">一、统计院校需求，设计服务项目和报价。二、您同意联系时，按启动时间、预算等答案评估合作意向，并就合作事宜联系您。三、您同意用于研究时，去掉校名、联系方式和自由填写内容后，用于调研报告和学术论文。</view>
+  <view class="h">谁能看到</view>
+  <view class="p" wx:if="{{config.shareContactWithPartner}}">{{config.company}}的工作人员可以看到完整答卷。您同意联系时，{{config.partner}}也会收到您的联系方式，用于同一合作事宜。</view>
+  <view class="p" wx:else>只有{{config.company}}的工作人员可以看到完整答卷和联系方式。{{config.partner}}只会收到汇总结果或去标识的数据。</view>
+  <view class="h">保存在哪里、保存多久</view>
+  <view class="p">数据保存在微信云开发环境中，保存至{{config.retention}}，到期后删除或匿名化。</view>
+  <view class="h">您的权利</view>
+  <view class="p">您可以随时修改或撤回答卷，也可以联系我们查询、更正、删除信息或撤回同意。撤回前已经形成的汇总结果不受影响。</view>
+  <view class="p">联系人：{{config.contactName}}　{{config.contactPhone}}　{{config.contactEmail}}</view>
+  <view class="link more" bindtap="contract">查看小程序隐私保护指引</view>
+  <view class="btn ghost" bindtap="withdraw">撤回并删除我的答卷</view>
+</view>
+</template>
+<template id="t-admin">
+<view class="wrap" wx:if="{{state == 'load'}}">正在加载</view>
+<view class="wrap" wx:elif="{{state == 'msg'}}">{{msg}}</view>
+<view class="wrap" wx:elif="{{state == 'deny'}}">
+  <view class="big">这个微信还没有管理权限</view>
+  <view class="muted">请把下面的编号发给管理员，由管理员在云开发数据库的 admins 集合里添加。</view>
+  <view class="card code">{{openid}}</view>
+  <view class="btn ghost" bindtap="copy">复制编号</view>
+</view>
+<view wx:else>
+  <view class="nums">
+    <view class="num"><view class="n">{{o.schools}}</view><view>所学校</view></view>
+    <view class="num"><view class="n">{{o.total}}</view><view>份答卷</view></view>
+    <view class="num"><view class="n">{{o.contactable}}</view><view>同意联系</view></view>
+    <view class="num"><view class="n">{{o.tierA}}</view><view>A类意向</view></view>
+  </view>
+  <view class="tabs">
+    <view class="tab {{tab == 'list' ? 'on' : ''}}" data-t="list" bindtap="tab">院校跟进</view>
+    <view class="tab {{tab == 'stat' ? 'on' : ''}}" data-t="stat" bindtap="tab">需求统计</view>
+    <view class="tab {{tab == 'out' ? 'on' : ''}}" data-t="out" bindtap="tab">导出</view>
+  </view>
+  <view class="wrap" wx:if="{{tab == 'list'}}">
+    <input class="field white" placeholder="搜索学校或省份" value="{{kw}}" bindinput="kw" />
+    <view class="filters">
+      <picker range="{{tiers}}" value="{{ti}}" bindchange="tier"><view class="field white pick">{{tiers[ti]}}</view></picker>
+      <picker range="{{statuses}}" value="{{si}}" bindchange="status"><view class="field white pick">{{statuses[si]}}</view></picker>
+    </view>
+    <view class="muted" wx:if="{{!list.length}}">没有符合条件的答卷</view>
+    <view class="card row" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="open">
+      <view class="tier t{{item.can ? item.tier : 'x'}}">{{item.can ? item.tier : '—'}}</view>
+      <view class="main">
+        <view class="school">{{item.school}}</view>
+        <view class="muted">{{item.province}}　{{item.can ? item.status + '　' + item.score + '分' : '未同意联系'}}{{item.same > 1 ? '　同校' + item.same + '份' : ''}}</view>
+        <view class="muted">{{item.needs}}</view>
+      </view>
+    </view>
+  </view>
+  <view class="wrap" wx:elif="{{tab == 'stat'}}">
+    <view class="muted tip">同一学校只计最近一份。多选题的占比相加会超过100%。</view>
+    <view class="card" wx:for="{{o.stats}}" wx:for-item="s" wx:key="id">
+      <view class="sl">{{s.label}}</view>
+      <view class="muted">{{s.answered}}所学校作答{{s.multi ? '，多选' : ''}}</view>
+      <view class="st" wx:for="{{s.items}}" wx:key="label">
+        <view class="sr"><text>{{item.label}}</text><text>{{item.n}}所，{{item.pct}}%</text></view>
+        <view class="sb"><view class="sf" style="width: {{item.pct}}%"></view></view>
+      </view>
+    </view>
+  </view>
+  <view class="wrap" wx:else>
+    <view class="card"><view class="sl">院校跟进表</view><view class="muted ex">含校名、联系方式和跟进记录，只给业务人员使用。</view><view class="btn {{busy ? 'off' : ''}}" data-k="lead" bindtap="exportFile">导出 Excel</view></view>
+    <view class="card"><view class="sl">调研数据（去标识）</view><view class="muted ex">只含同意用于研究的答卷。已去掉校名、省份、联系方式和自由填写内容，可用于报告和论文。</view><view class="btn {{busy ? 'off' : ''}}" data-k="research" bindtap="exportFile">导出 Excel</view></view>
+  </view>
+</view>
+</template>
+<template id="t-lead">
+<view class="wrap" wx:if="{{!r}}">{{msg}}</view>
+<view class="wrap" wx:else>
+  <view class="name">{{r.school}}</view>
+  <view class="muted sub">{{r.contact ? r.tier + '类意向，' + r.score + '分　' : ''}}更新于 {{r.updated}}{{r.channel ? '　渠道 ' + r.channel : ''}}</view>
+  <view class="card" wx:if="{{r.contact}}">
+    <view class="k">对接人</view>
+    <view>{{r.contact.name}}　{{r.contact.title}}</view>
+    <view class="link" bindtap="call">{{r.contact.phone}}</view>
+    <view wx:if="{{r.contact.wechat}}">微信：{{r.contact.wechat}}</view>
+    <view class="k top">跟进</view>
+    <picker range="{{status}}" value="{{si}}" bindchange="pick"><view class="field pick">{{status[si]}}</view></picker>
+    <textarea class="field area" placeholder="本次沟通要点" maxlength="300" value="{{note}}" bindinput="note"></textarea>
+    <view class="btn {{busy ? 'off' : ''}}" bindtap="save">保存跟进</view>
+    <view class="log" wx:for="{{r.follow.log}}" wx:key="t"><view class="muted">{{item.t}}　{{item.by}}　{{item.status}}</view><view>{{item.note}}</view></view>
+  </view>
+  <view class="card" wx:else>填写人没有同意联系，所以没有收集联系方式。这份答卷只用于统计。</view>
+  <view class="card">
+    <view class="qa" wx:for="{{r.rows}}" wx:key="label"><view class="muted">{{item.label}}</view><view>{{item.text}}</view></view>
+    <view class="qa"><view class="muted">用于研究</view><view>{{r.research ? '已同意（需去标识）' : '未同意'}}</view></view>
+  </view>
+</view>
+</template>
+<script>
+const STYLE = {
+ "home": ".hero { background: #0F3D56; color: #fff; padding: calc(var(--r) * 56) calc(var(--r) * 40) calc(var(--r) * 64); }\n.title { font-size: calc(var(--r) * 52); font-weight: 700; line-height: 1.3; }\n.lead { margin: calc(var(--r) * 20) 0 calc(var(--r) * 36); color: #D5E3EA; }\n.org { font-size: calc(var(--r) * 26); color: #D5E3EA; }\n.wrap { padding: calc(var(--r) * 48) calc(var(--r) * 40) calc(var(--r) * 60); }\n.stop { display: flex; align-items: center; position: relative; padding-bottom: calc(var(--r) * 32); }\n.stop::before { content: \"\"; position: absolute; left: calc(var(--r) * 27); top: calc(var(--r) * 56); bottom: 0; width: calc(var(--r) * 2); background: #9FB4C0; }\n.stop:last-child { padding-bottom: 0; }\n.stop:last-child::before { display: none; }\n.dot { width: calc(var(--r) * 56); height: calc(var(--r) * 56); border-radius: 50%; border: calc(var(--r) * 2) solid #0F3D56; color: #0F3D56; display: flex; align-items: center; justify-content: center; font-size: calc(var(--r) * 26); font-weight: 600; margin-right: calc(var(--r) * 24); }\n.name { font-size: calc(var(--r) * 32); }\n.facts { margin: calc(var(--r) * 44) 0; font-size: calc(var(--r) * 28); color: #415560; line-height: 1.8; }\n.done { background: #E1EEF3; padding: calc(var(--r) * 20) calc(var(--r) * 24); border-radius: calc(var(--r) * 10); margin-bottom: calc(var(--r) * 24); font-size: calc(var(--r) * 28); }\n.foot { display: flex; justify-content: space-between; margin-top: calc(var(--r) * 24); font-size: calc(var(--r) * 26); }\n.foot .link { padding: calc(var(--r) * 20) 0; }\n",
+ "form": ".top { position: sticky; top: 0; z-index: 2; background: #F2F5F7; }\n.track { height: calc(var(--r) * 8); background: #D3DEE4; }\n.fill { height: calc(var(--r) * 8); background: #C8451F; }\n.head { display: flex; justify-content: space-between; align-items: baseline; padding: calc(var(--r) * 24) calc(var(--r) * 32) calc(var(--r) * 20); }\n.h { font-size: calc(var(--r) * 38); font-weight: 700; }\n.body { padding: 0 calc(var(--r) * 32) calc(var(--r) * 220); }\n.label { font-weight: 600; font-size: calc(var(--r) * 32); }\n.req { color: #B3300F; font-size: calc(var(--r) * 24); font-weight: 400; margin-left: calc(var(--r) * 12); }\n.ctl { margin-top: calc(var(--r) * 20); }\n.area { padding: calc(var(--r) * 20) calc(var(--r) * 24); height: calc(var(--r) * 200); }\n.pick { display: flex; align-items: center; }\n.gap { margin-top: calc(var(--r) * 20); }\n.opts { display: flex; flex-wrap: wrap; gap: calc(var(--r) * 16); }\n.opts.col { flex-direction: column; }\n.opt { display: flex; align-items: center; min-height: calc(var(--r) * 84); padding: calc(var(--r) * 14) calc(var(--r) * 24); border: calc(var(--r) * 2) solid #CBD6DD; border-radius: calc(var(--r) * 10); font-size: calc(var(--r) * 29); }\n.opt.on { background: #0F3D56; border-color: #0F3D56; color: #fff; }\n.no { width: calc(var(--r) * 38); height: calc(var(--r) * 38); line-height: calc(var(--r) * 38); text-align: center; border-radius: 50%; background: #fff; color: #0F3D56; font-size: calc(var(--r) * 24); font-weight: 700; margin-right: calc(var(--r) * 12); }\n.check { display: flex; margin-top: calc(var(--r) * 20); }\n.check.first { margin-top: 0; }\n.box { flex: none; width: calc(var(--r) * 44); height: calc(var(--r) * 44); line-height: calc(var(--r) * 40); text-align: center; border: calc(var(--r) * 2) solid #7F929D; border-radius: calc(var(--r) * 8); margin-right: calc(var(--r) * 20); color: #fff; font-size: calc(var(--r) * 30); }\n.box.on { background: #0F3D56; border-color: #0F3D56; }\n.ct { flex: 1; }\n.more { margin: calc(var(--r) * 20) 0 0 calc(var(--r) * 64); font-size: calc(var(--r) * 28); }\n",
+ "done": ".wrap { padding: calc(var(--r) * 80) calc(var(--r) * 40); }\n.t { font-size: calc(var(--r) * 46); font-weight: 700; margin-bottom: calc(var(--r) * 28); }\n.p { color: #415560; margin-bottom: calc(var(--r) * 12); }\n.share { width: 100%; margin: calc(var(--r) * 60) 0 calc(var(--r) * 24); }\n",
+ "notice": ".wrap { padding: calc(var(--r) * 40) calc(var(--r) * 40) calc(var(--r) * 80); }\n.h { font-weight: 700; font-size: calc(var(--r) * 32); margin: calc(var(--r) * 32) 0 calc(var(--r) * 8); }\n.p { color: #33464F; margin-bottom: calc(var(--r) * 8); }\n.more { margin: calc(var(--r) * 32) 0; }\n",
+ "admin": ".wrap { padding: calc(var(--r) * 32); }\n.big { font-size: calc(var(--r) * 38); font-weight: 700; margin-bottom: calc(var(--r) * 16); }\n.code { margin-top: calc(var(--r) * 24); word-break: break-all; }\n.nums { display: flex; background: #0F3D56; color: #D5E3EA; padding: calc(var(--r) * 32) calc(var(--r) * 16); font-size: calc(var(--r) * 26); }\n.num { flex: 1; text-align: center; }\n.n { font-size: calc(var(--r) * 48); font-weight: 700; color: #fff; line-height: 1.3; }\n.tabs { display: flex; background: #fff; border-bottom: calc(var(--r) * 2) solid #DDE5EA; }\n.tab { flex: 1; text-align: center; padding: calc(var(--r) * 24) 0; color: #566873; border-bottom: calc(var(--r) * 6) solid transparent; }\n.tab.on { color: #0F3D56; font-weight: 700; border-bottom-color: #C8451F; }\n.white { background: #fff; }\n.filters { display: flex; gap: calc(var(--r) * 20); margin: calc(var(--r) * 20) 0 calc(var(--r) * 28); }\n.filters picker { flex: 1; }\n.pick { display: flex; align-items: center; }\n.row { display: flex; padding: calc(var(--r) * 28); }\n.tier { flex: none; width: calc(var(--r) * 64); height: calc(var(--r) * 64); line-height: calc(var(--r) * 64); text-align: center; border-radius: calc(var(--r) * 10); font-weight: 700; margin-right: calc(var(--r) * 24); background: #DCE4E9; color: #415560; }\n.tA { background: #C8451F; color: #fff; }\n.tB { background: #0F3D56; color: #fff; }\n.main { flex: 1; }\n.school { font-weight: 600; font-size: calc(var(--r) * 32); }\n.sl { font-weight: 600; font-size: calc(var(--r) * 32); }\n.tip { margin-bottom: calc(var(--r) * 20); }\n.st { margin-top: calc(var(--r) * 20); }\n.sr { display: flex; justify-content: space-between; font-size: calc(var(--r) * 27); }\n.sb { height: calc(var(--r) * 14); background: #E6ECF0; border-radius: calc(var(--r) * 7); margin-top: calc(var(--r) * 8); }\n.sf { height: calc(var(--r) * 14); background: #0F3D56; border-radius: calc(var(--r) * 7); }\n.ex { margin: calc(var(--r) * 8) 0 calc(var(--r) * 24); }\n",
+ "lead": ".wrap { padding: calc(var(--r) * 32); }\n.name { font-size: calc(var(--r) * 42); font-weight: 700; line-height: 1.35; }\n.sub { margin: calc(var(--r) * 8) 0 calc(var(--r) * 28); }\n.k { font-weight: 600; margin-bottom: calc(var(--r) * 8); }\n.top { margin-top: calc(var(--r) * 28); }\n.pick { display: flex; align-items: center; }\n.area { height: calc(var(--r) * 160); padding: calc(var(--r) * 20) calc(var(--r) * 24); margin: calc(var(--r) * 20) 0; }\n.log { border-top: calc(var(--r) * 2) solid #E1E8EC; padding: calc(var(--r) * 20) 0 0; margin-top: calc(var(--r) * 24); }\n.qa { padding: calc(var(--r) * 16) 0; border-bottom: calc(var(--r) * 2) solid #EDF1F4; }\n.qa:last-child { border-bottom: 0; }\n"
+};
+const TITLE = {"home":"国际化需求摸底","form":"填写问卷","done":"提交成功","notice":"信息处理说明","admin":"摸底结果","lead":"院校详情"};
+const EXPR = {
+"unfinished": s => { with (s) { return (unfinished) } },
+"config.title": s => { with (s) { return (config.title) } },
+"config.company": s => { with (s) { return (config.company) } },
+"config.partner": s => { with (s) { return (config.partner) } },
+"steps": s => { with (s) { return (steps) } },
+"item.n": s => { with (s) { return (item.n) } },
+"item.title": s => { with (s) { return (item.title) } },
+"deadline": s => { with (s) { return (deadline) } },
+"mine": s => { with (s) { return (mine) } },
+"mine.updatedAt": s => { with (s) { return (mine.updatedAt) } },
+"closed ? 'off' : ''": s => { with (s) { return (closed ? 'off' : '') } },
+"closed ? '本次摸底已截止' : draft ? '继续填写' : mine ? '修改答卷' : '开始填写'": s => { with (s) { return (closed ? '本次摸底已截止' : draft ? '继续填写' : mine ? '修改答卷' : '开始填写') } },
+"(step + 1) / total * 100": s => { with (s) { return ((step + 1) / total * 100) } },
+"title": s => { with (s) { return (title) } },
+"step + 1": s => { with (s) { return (step + 1) } },
+"total": s => { with (s) { return (total) } },
+"qs": s => { with (s) { return (qs) } },
+"item.id": s => { with (s) { return (item.id) } },
+"item.label": s => { with (s) { return (item.label) } },
+"item.req": s => { with (s) { return (item.req) } },
+"item.hint": s => { with (s) { return (item.hint) } },
+"item.type == 'text'": s => { with (s) { return (item.type == 'text') } },
+"item.value": s => { with (s) { return (item.value) } },
+"item.max": s => { with (s) { return (item.max) } },
+"item.ph": s => { with (s) { return (item.ph) } },
+"item.type == 'area'": s => { with (s) { return (item.type == 'area') } },
+"item.type == 'picker'": s => { with (s) { return (item.type == 'picker') } },
+"item.names": s => { with (s) { return (item.names) } },
+"item.index": s => { with (s) { return (item.index) } },
+"item.value || '请选择'": s => { with (s) { return (item.value || '请选择') } },
+"item.type == 'one' ? 'col' : ''": s => { with (s) { return (item.type == 'one' ? 'col' : '') } },
+"item.opts": s => { with (s) { return (item.opts) } },
+"o.on ? 'on' : ''": s => { with (s) { return (o.on ? 'on' : '') } },
+"o.c": s => { with (s) { return (o.c) } },
+"o.no": s => { with (s) { return (o.no) } },
+"o.t": s => { with (s) { return (o.t) } },
+"item.other": s => { with (s) { return (item.other) } },
+"item.otherText": s => { with (s) { return (item.otherText) } },
+"item.err": s => { with (s) { return (item.err) } },
+"last": s => { with (s) { return (last) } },
+"consent.contact ? 'on' : ''": s => { with (s) { return (consent.contact ? 'on' : '') } },
+"consent.contact ? '✓' : ''": s => { with (s) { return (consent.contact ? '✓' : '') } },
+"company": s => { with (s) { return (company) } },
+"share ? '和' + partner : ''": s => { with (s) { return (share ? '和' + partner : '') } },
+"consent.contact": s => { with (s) { return (consent.contact) } },
+"contact.name": s => { with (s) { return (contact.name) } },
+"cerr.name": s => { with (s) { return (cerr.name) } },
+"contact.title": s => { with (s) { return (contact.title) } },
+"cerr.title": s => { with (s) { return (cerr.title) } },
+"contact.phone": s => { with (s) { return (contact.phone) } },
+"cerr.phone": s => { with (s) { return (cerr.phone) } },
+"contact.wechat": s => { with (s) { return (contact.wechat) } },
+"consent.research ? 'on' : ''": s => { with (s) { return (consent.research ? 'on' : '') } },
+"consent.research ? '✓' : ''": s => { with (s) { return (consent.research ? '✓' : '') } },
+"consent.submit ? 'on' : ''": s => { with (s) { return (consent.submit ? 'on' : '') } },
+"consent.submit ? '✓' : ''": s => { with (s) { return (consent.submit ? '✓' : '') } },
+"cerr.submit": s => { with (s) { return (cerr.submit) } },
+"step ? '上一步' : '返回'": s => { with (s) { return (step ? '上一步' : '返回') } },
+"busy ? 'off' : ''": s => { with (s) { return (busy ? 'off' : '') } },
+"busy ? '正在提交' : '提交答卷'": s => { with (s) { return (busy ? '正在提交' : '提交答卷') } },
+"config.contactName": s => { with (s) { return (config.contactName) } },
+"config.contactPhone": s => { with (s) { return (config.contactPhone) } },
+"config.shareContactWithPartner": s => { with (s) { return (config.shareContactWithPartner) } },
+"config.retention": s => { with (s) { return (config.retention) } },
+"config.contactEmail": s => { with (s) { return (config.contactEmail) } },
+"state == 'load'": s => { with (s) { return (state == 'load') } },
+"state == 'msg'": s => { with (s) { return (state == 'msg') } },
+"msg": s => { with (s) { return (msg) } },
+"state == 'deny'": s => { with (s) { return (state == 'deny') } },
+"openid": s => { with (s) { return (openid) } },
+"o.schools": s => { with (s) { return (o.schools) } },
+"o.total": s => { with (s) { return (o.total) } },
+"o.contactable": s => { with (s) { return (o.contactable) } },
+"o.tierA": s => { with (s) { return (o.tierA) } },
+"tab == 'list' ? 'on' : ''": s => { with (s) { return (tab == 'list' ? 'on' : '') } },
+"tab == 'stat' ? 'on' : ''": s => { with (s) { return (tab == 'stat' ? 'on' : '') } },
+"tab == 'out' ? 'on' : ''": s => { with (s) { return (tab == 'out' ? 'on' : '') } },
+"tab == 'list'": s => { with (s) { return (tab == 'list') } },
+"kw": s => { with (s) { return (kw) } },
+"tiers": s => { with (s) { return (tiers) } },
+"ti": s => { with (s) { return (ti) } },
+"tiers[ti]": s => { with (s) { return (tiers[ti]) } },
+"statuses": s => { with (s) { return (statuses) } },
+"si": s => { with (s) { return (si) } },
+"statuses[si]": s => { with (s) { return (statuses[si]) } },
+"!list.length": s => { with (s) { return (!list.length) } },
+"list": s => { with (s) { return (list) } },
+"item.can ? item.tier : 'x'": s => { with (s) { return (item.can ? item.tier : 'x') } },
+"item.can ? item.tier : '—'": s => { with (s) { return (item.can ? item.tier : '—') } },
+"item.school": s => { with (s) { return (item.school) } },
+"item.province": s => { with (s) { return (item.province) } },
+"item.can ? item.status + '　' + item.score + '分' : '未同意联系'": s => { with (s) { return (item.can ? item.status + '　' + item.score + '分' : '未同意联系') } },
+"item.same > 1 ? '　同校' + item.same + '份' : ''": s => { with (s) { return (item.same > 1 ? '　同校' + item.same + '份' : '') } },
+"item.needs": s => { with (s) { return (item.needs) } },
+"tab == 'stat'": s => { with (s) { return (tab == 'stat') } },
+"o.stats": s => { with (s) { return (o.stats) } },
+"s.label": s => { with (s) { return (s.label) } },
+"s.answered": s => { with (s) { return (s.answered) } },
+"s.multi ? '，多选' : ''": s => { with (s) { return (s.multi ? '，多选' : '') } },
+"s.items": s => { with (s) { return (s.items) } },
+"item.pct": s => { with (s) { return (item.pct) } },
+"!r": s => { with (s) { return (!r) } },
+"r.school": s => { with (s) { return (r.school) } },
+"r.contact ? r.tier + '类意向，' + r.score + '分　' : ''": s => { with (s) { return (r.contact ? r.tier + '类意向，' + r.score + '分　' : '') } },
+"r.updated": s => { with (s) { return (r.updated) } },
+"r.channel ? '　渠道 ' + r.channel : ''": s => { with (s) { return (r.channel ? '　渠道 ' + r.channel : '') } },
+"r.contact": s => { with (s) { return (r.contact) } },
+"r.contact.name": s => { with (s) { return (r.contact.name) } },
+"r.contact.title": s => { with (s) { return (r.contact.title) } },
+"r.contact.phone": s => { with (s) { return (r.contact.phone) } },
+"r.contact.wechat": s => { with (s) { return (r.contact.wechat) } },
+"status": s => { with (s) { return (status) } },
+"status[si]": s => { with (s) { return (status[si]) } },
+"note": s => { with (s) { return (note) } },
+"r.follow.log": s => { with (s) { return (r.follow.log) } },
+"item.t": s => { with (s) { return (item.t) } },
+"item.by": s => { with (s) { return (item.by) } },
+"item.status": s => { with (s) { return (item.status) } },
+"item.note": s => { with (s) { return (item.note) } },
+"r.rows": s => { with (s) { return (r.rows) } },
+"item.text": s => { with (s) { return (item.text) } },
+"r.research ? '已同意（需去标识）' : '未同意'": s => { with (s) { return (r.research ? '已同意（需去标识）' : '未同意') } }
+};
+const MODS = {
+"/config.js": function (module, exports, require, Page, App) {
+// 上线前只需要改这个文件。带【】的内容没改完之前，首页会显示红色提醒，且不能提交。
+module.exports = {
+  // 微信云开发的环境 ID。留空时为"预览模式"：可以看页面，但不会保存任何答卷。
+  envId: 'test',
+
+  title: '职业院校国际化需求摸底',
+  company: '示例教育咨询公司',           // 小程序主体，也是个人信息的处理者
+  partner: '示例职教协会',
+  contactName: '测试联系人',
+  contactPhone: '000-0000',
+  contactEmail: 'test@example.com',
+
+  // 联系人信息会不会给联合发起方。true = 会，false = 只有公司能看到。信息处理说明会随之变化。
+  shareContactWithPartner: false,
+
+  retention: '本次摸底结束后24个月' // 请按实际情况确认
+}
+
+},
+"/api.js": function (module, exports, require, Page, App) {
+const config = require('./config.js')
+const live = !!config.envId
+const unfinished = Object.keys(config).some(k => typeof config[k] === 'string' && config[k].indexOf('【') >= 0)
+function call(action, data) {
+  if (!live) return Promise.resolve({ ok: false, preview: true, msg: '预览模式：还没有连接云环境' })
+  return wx.cloud.callFunction({ name: 'api', data: Object.assign({}, data, { action }) })
+    .then(r => r.result).catch(e => { console.error(e); return { ok: false, msg: '网络不稳定，请重试' } })
+}
+module.exports = { call, live, unfinished }
+
+},
+"/survey.js": function (module, exports, require, Page, App) {
+// 题库。小程序端和云函数共用：改完后把本文件原样复制到 cloudfunctions/api/survey.js，再重新上传云函数。
+// 选项写法：[编码, 显示文字]。已经开始收答卷后，编码不要改，只改文字。
+const PROVINCES = ['北京', '天津', '河北', '山西', '内蒙古', '辽宁', '吉林', '黑龙江', '上海', '江苏', '浙江', '安徽', '福建', '江西', '山东', '河南', '湖北', '湖南', '广东', '广西', '海南', '重庆', '四川', '贵州', '云南', '西藏', '陕西', '甘肃', '青海', '宁夏', '新疆', '新疆兵团']
+
+const REGION = {
+  东部: ['北京', '天津', '河北', '上海', '江苏', '浙江', '福建', '山东', '广东', '海南'],
+  中部: ['山西', '安徽', '江西', '河南', '湖北', '湖南'],
+  东北: ['辽宁', '吉林', '黑龙江']
+}
+function regionOf(p) {
+  for (const r in REGION) if (REGION[r].indexOf(p) >= 0) return r
+  return '西部'
+}
+
+const COUNTRIES = [['th', '泰国'], ['la', '老挝'], ['vn', '越南'], ['kh', '柬埔寨'], ['my', '马来西亚'], ['id', '印度尼西亚'], ['mm', '缅甸'], ['ph', '菲律宾'], ['sa', '南亚'], ['ca', '中亚'], ['me', '中东'], ['af', '非洲'], ['eu', '欧洲'], ['other', '其他地区']]
+const FIELDS = [['equip', '装备制造、机电'], ['it', '电子信息、人工智能'], ['trans', '轨道交通、交通运输'], ['nev', '新能源汽车'], ['energy', '电力、能源'], ['civil', '土木建筑'], ['biz', '财经商贸、电商物流'], ['tour', '旅游、酒店、餐饮'], ['med', '医药卫生、康养'], ['agri', '农林牧渔'], ['edu', '教育、文化艺术'], ['other', '其他']]
+const started = { id: 'stage', not: ['none', 'plan'] }
+
+const STEPS = [
+  { title: '学校概况', qs: [
+    { id: 'school', type: 'text', label: '学校全称', req: true, max: 40, ph: '请填写公章上的名称' },
+    { id: 'province', type: 'picker', label: '所在省份', req: true, opts: PROVINCES.map(p => [p, p]) },
+    { id: 'level', type: 'one', label: '办学层次', req: true, opts: [['zz', '中等职业学校'], ['gz', '高职专科'], ['zb', '职业本科'], ['other', '其他']] },
+    { id: 'shuanggao', type: 'one', label: '“双高”建设情况', req: true, opts: [['s2', '第二期“双高”建设学校'], ['g2', '第二期“双高”建设专业群'], ['p1', '仅入选第一期'], ['prov', '省级高水平建设单位'], ['no', '以上都不是'], ['unk', '不确定']] },
+    { id: 'role', type: 'one', label: '您的岗位', req: true, opts: [['lead', '校领导'], ['intl', '国际交流部门'], ['dept', '二级学院或专业负责人'], ['admin', '教务、科研、发展规划等部门'], ['other', '其他']] },
+    { id: 'fields', type: 'multi', label: '学校的优势专业领域', req: true, max: 3, opts: FIELDS }
+  ] },
+  { title: '出海现状', qs: [
+    { id: 'stage', type: 'one', label: '国际化办学目前到哪一步', req: true, opts: [['none', '还没有启动'], ['plan', '正在调研或规划'], ['some', '已有1至2个项目'], ['many', '已有3个及以上项目']] },
+    { id: 'done', type: 'multi', label: '已经开展的工作', req: true, show: started, opts: [['campus', '海外办学点、鲁班工坊等'], ['std', '专业或课程标准输出'], ['stu', '招收国际学生'], ['train', '境外员工或师资培训'], ['exch', '师生出境交流'], ['cert', '国际证书或课程引进'], ['cv', '“中文+职业技能”'], ['other', '其他']] },
+    { id: 'where', type: 'multi', label: '项目所在国家或地区', show: started, opts: COUNTRIES },
+    { id: 'stucount', type: 'one', label: '目前在校国际学生人数', opts: [['0', '没有'], ['1', '1至50人'], ['2', '51至200人'], ['3', '200人以上'], ['unk', '不清楚']] },
+    { id: 'team', type: 'one', label: '谁负责国际化工作', req: true, opts: [['full', '有独立部门和专职人员'], ['part', '与其他部门合署，有专人'], ['side', '由其他岗位兼管'], ['none', '还没有明确']] }
+  ] },
+  { title: '服务需求', qs: [
+    { id: 'needs', type: 'rank', label: '最需要哪些支持', hint: '最多选5项，按点选顺序排优先级', req: true, max: 5, opts: [['plan', '国际化诊断与规划'], ['std', '专业标准、课程标准输出'], ['res', '双语教材与数字资源'], ['campus', '海外办学点选址与落地'], ['ent', '对接出海中资企业'], ['stu', '国际学生招生与培养'], ['train', '承接境外培训'], ['teacher', '教师国际化能力培训'], ['exch', '师生出境研修'], ['cert', '国际认证与证书对接'], ['equip', '实训装备与基地建设'], ['case', '成果提炼与国际传播'], ['risk', '合规、风险与制度建设'], ['other', '其他']] },
+    { id: 'target', type: 'multi', label: '意向国家或地区', hint: '最多选3个', req: true, max: 3, opts: COUNTRIES.concat([['open', '还没有方向']]), solo: 'open' },
+    { id: 'tfields', type: 'multi', label: '希望先走出去的专业领域', hint: '最多选3个', max: 3, opts: FIELDS },
+    { id: 'mode', type: 'multi', label: '可以接受的合作方式', req: true, max: 3, opts: [['consult', '先做培训或咨询'], ['single', '按单项采购服务'], ['whole', '整体委托'], ['joint', '联合申报、共建项目'], ['unk', '还没有考虑']], solo: 'unk' }
+  ] },
+  { title: '条件与障碍', qs: [
+    { id: 'when', type: 'one', label: '计划什么时候启动', req: true, opts: [['h', '6个月内'], ['y', '6至12个月'], ['l', '1至2年'], ['no', '暂无计划']] },
+    { id: 'support', type: 'one', label: '校内推进程度', req: true, opts: [['listed', '已列入学校年度计划或任务书'], ['lead', '校领导已提出要求'], ['dept', '部门在自行了解'], ['none', '还没有讨论']] },
+    { id: 'budget', type: 'one', label: '年度预算大致范围', hint: '选填，仅用于设计合适的服务档次', opts: [['a', '10万元以下'], ['b', '10万至50万元'], ['c', '50万至100万元'], ['d', '100万元以上'], ['tbd', '还没有确定']] },
+    { id: 'fund', type: 'multi', label: '可能的经费来源', hint: '选填', opts: [['sg', '“双高”等专项资金'], ['self', '学校自筹'], ['ent', '企业共同投入'], ['gov', '地方政府支持'], ['unk', '不清楚']], solo: 'unk' },
+    { id: 'lang', type: 'one', label: '能用外语授课的专业教师', opts: [['0', '没有'], ['1', '1至5人'], ['2', '6至20人'], ['3', '20人以上'], ['unk', '不清楚']] },
+    { id: 'block', type: 'multi', label: '目前最大的障碍', hint: '最多选3项', req: true, max: 3, opts: [['partner', '缺少可靠的海外伙伴'], ['money', '经费不足或不好列支'], ['people', '缺少外语和国际化师资'], ['approve', '审批和出国手续复杂'], ['policy', '不了解对方国家的政策'], ['std', '标准和课程难以被对方采用'], ['risk', '担心安全和法律风险'], ['will', '校内认识不统一'], ['other', '其他']] },
+    { id: 'words', type: 'area', label: '最希望我们帮忙解决的一件事', hint: '选填。请不要填写个人信息', max: 300, ph: '例如：想在泰国找一所合作院校' }
+  ] }
+]
+const QS = STEPS.reduce((a, s) => a.concat(s.qs), [])
+
+function visible(q, a) {
+  if (!q.show) return true
+  const v = a[q.show.id]
+  return !!v && q.show.not.indexOf(v) < 0
+}
+function labelOf(q, code) {
+  const o = (q.opts || []).filter(x => x[0] === code)[0]
+  return o ? o[1] : ''
+}
+function textOf(q, a) {
+  const v = a[q.id]
+  if (v === undefined || v === '') return ''
+  if (Array.isArray(v)) return v.map((c, i) => (q.type === 'rank' ? (i + 1) + '.' : '') + labelOf(q, c)).join('；') + (a[q.id + '_other'] ? '（' + a[q.id + '_other'] + '）' : '')
+  return q.opts ? labelOf(q, v) + (a[q.id + '_other'] ? '（' + a[q.id + '_other'] + '）' : '') : v
+}
+// 校验并清洗：去掉题库里没有的内容、已隐藏题目的答案和超出上限的选项
+function clean(a, qs) {
+  a = a || {}
+  const data = {}, errors = {}
+  ;(qs || QS).forEach(q => {
+    if (!visible(q, a)) return
+    let v = a[q.id]
+    if (q.type === 'text' || q.type === 'area') {
+      v = typeof v === 'string' ? v.trim().slice(0, q.max) : ''
+      if (v) data[q.id] = v
+    } else if (q.type === 'multi' || q.type === 'rank') {
+      v = (Array.isArray(v) ? v : []).filter((c, i, all) => labelOf(q, c) && all.indexOf(c) === i)
+      if (q.max) v = v.slice(0, q.max)
+      if (q.solo && v.indexOf(q.solo) >= 0) v = [q.solo]
+      if (v.length) data[q.id] = v
+    } else if (typeof v === 'string' && labelOf(q, v)) data[q.id] = v
+    const picked = data[q.id]
+    if (picked && (picked === 'other' || (Array.isArray(picked) && picked.indexOf('other') >= 0))) {
+      const o = a[q.id + '_other']
+      if (typeof o === 'string' && o.trim()) data[q.id + '_other'] = o.trim().slice(0, 50)
+    }
+    if (q.req && !picked) errors[q.id] = q.opts ? '请选择' : '请填写'
+  })
+  if (data.school && data.school.length < 4) errors.school = '请填写学校全称'
+  return { data, errors }
+}
+function cleanContact(c) {
+  c = c || {}
+  const s = (k, n) => (typeof c[k] === 'string' ? c[k].trim().slice(0, n) : '')
+  const data = { name: s('name', 20), title: s('title', 40), phone: s('phone', 20).replace(/[\s-]/g, ''), wechat: s('wechat', 40) }
+  const errors = {}
+  if (!data.name) errors.name = '请填写姓名'
+  if (!data.title) errors.title = '请填写部门和职务'
+  if (!/^\+?\d{7,15}$/.test(data.phone)) errors.phone = '请填写有效的电话号码'
+  return { data, errors }
+}
+function schoolKey(name) {
+  return String(name || '').replace(/[\s·.,，。]/g, '').replace(/[（(]/g, '(').replace(/[）)]/g, ')')
+}
+module.exports = { STEPS, QS, PROVINCES, visible, labelOf, textOf, clean, cleanContact, schoolKey, regionOf }
+
+},
+"/app.js": function (module, exports, require, Page, App) {
+const config = require('./config.js')
+App({
+  onLaunch() {
+    if (config.envId && wx.cloud) wx.cloud.init({ env: config.envId, traceUser: false })
+  }
+})
+
+},
+"/cloud/index.js": function (module, exports, require, Page, App) {
+const cloud = require('wx-server-sdk')
+const crypto = require('crypto')
+const S = require('./survey.js')
+const R = require('./rules.js')
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
+const db = cloud.database()
+const _ = db.command
+const RESP = 'responses', ADMIN = 'admins'
+
+const fail = msg => ({ ok: false, msg })
+const closed = () => !!R.deadline && Date.now() > new Date(R.deadline).getTime()
+const idOf = openid => crypto.createHash('sha256').update(openid).digest('hex').slice(0, 32)
+async function one(col, id) { return (await db.collection(col).where({ _id: id }).limit(1).get()).data[0] }
+
+function score(a, agreed) {
+  const s = R.score
+  const n = (s.when[a.when] || 0) + (s.support[a.support] || 0) + (s.budget[a.budget] || 0) +
+    Math.min(10, (a.needs || []).length * s.perNeed) + (agreed ? s.contactAgreed : 0)
+  return { score: n, tier: n >= R.tierA ? 'A' : n >= R.tierB ? 'B' : 'C' }
+}
+
+async function all() {
+  const out = []
+  for (;;) {
+    const r = await db.collection(RESP).orderBy('_id', 'asc').skip(out.length).limit(1000).get()
+    out.push(...r.data)
+    if (r.data.length < 1000) break
+  }
+  return out.sort((x, y) => y.updatedAt - x.updatedAt)
+}
+// 同一学校有多份答卷时，统计只取最近更新的一份
+function bySchool(rows) {
+  const seen = {}
+  return rows.filter(r => !seen[r.schoolKey] && (seen[r.schoolKey] = 1))
+}
+function tally(rows) {
+  const pick = ['needs', 'target', 'tfields', 'block', 'when', 'budget', 'mode', 'stage', 'level', 'province']
+  return pick.map(id => {
+    const q = S.QS.filter(x => x.id === id)[0], c = {}
+    let answered = 0
+    rows.forEach(r => {
+      const v = r.answers[id]
+      if (v === undefined) return
+      answered++
+      ;[].concat(v).forEach(k => { c[k] = (c[k] || 0) + 1 })
+    })
+    const items = q.opts.filter(o => c[o[0]]).map(o => ({ label: o[1], n: c[o[0]], pct: Math.round(c[o[0]] / answered * 100) }))
+    if (['when', 'budget', 'stage'].indexOf(id) < 0) items.sort((x, y) => y.n - x.n)
+    return { id, label: q.label, multi: q.type === 'multi' || q.type === 'rank', answered, items }
+  })
+}
+const day = t => new Date(t + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' ')
+
+const open = {
+  async mine({ openid }) {
+    const d = await one(RESP, idOf(openid))
+    return { ok: true, closed: closed(), deadline: R.deadline ? day(new Date(R.deadline).getTime()) : '',
+      mine: d ? { answers: d.answers, contact: d.contact || null, consent: d.consent, updatedAt: day(d.updatedAt) } : null }
+  },
+  async submit({ openid, answers, contact, consent, channel }) {
+    if (closed()) return fail('本次摸底已经截止')
+    if (!consent || consent.submit !== true) return fail('请先阅读并同意信息处理说明')
+    const a = S.clean(answers)
+    if (Object.keys(a.errors).length) return { ok: false, msg: '有必答题没有完成', errors: a.errors }
+    const agreed = consent.contact === true
+    let person = null
+    if (agreed) {
+      const c = S.cleanContact(contact)
+      if (Object.keys(c.errors).length) return { ok: false, msg: '请补全联系方式', errors: c.errors }
+      person = c.data
+    }
+    const now = Date.now(), id = idOf(openid), old = await one(RESP, id)
+    const doc = {
+      answers: a.data, contact: person,
+      consent: { submit: true, contact: agreed, research: consent.research === true, at: now },
+      schoolKey: S.schoolKey(a.data.school), updatedAt: now, ...score(a.data, agreed)
+    }
+    if (old) {
+      await db.collection(RESP).doc(id).update({ data: { ...doc, answers: _.set(doc.answers), contact: _.set(doc.contact), consent: _.set(doc.consent) } })
+    } else {
+      await db.collection(RESP).doc(id).set({ data: { ...doc, createdAt: now, channel: String(channel || '').replace(/[^\w-]/g, '').slice(0, 32), follow: { status: R.status[0], log: [] } } })
+    }
+    return { ok: true }
+  },
+  // 填写人撤回：整份答卷和联系方式一并删除
+  async withdraw({ openid }) {
+    const id = idOf(openid)
+    if (await one(RESP, id)) await db.collection(RESP).doc(id).remove()
+    return { ok: true }
+  },
+  async whoami({ openid }) { return { ok: true, openid, admin: !!(await one(ADMIN, openid)) } }
+}
+
+const admin = {
+  async overview() {
+    const rows = await all(), schools = bySchool(rows), count = {}
+    rows.forEach(r => { count[r.schoolKey] = (count[r.schoolKey] || 0) + 1 })
+    return { ok: true, status: R.status, total: rows.length, schools: schools.length,
+      contactable: rows.filter(r => r.contact).length, tierA: rows.filter(r => r.contact && r.tier === 'A').length,
+      stats: tally(schools),
+      list: rows.map(r => ({ id: r._id, school: r.answers.school, province: r.answers.province, same: count[r.schoolKey],
+        needs: (r.answers.needs || []).slice(0, 3).map(c => S.labelOf(S.QS.filter(q => q.id === 'needs')[0], c)).join('、'),
+        score: r.score, tier: r.tier, can: !!r.contact, status: r.follow.status, channel: r.channel, date: day(r.updatedAt).slice(5, 10) })) }
+  },
+  async detail({ id }) {
+    const r = await one(RESP, String(id))
+    if (!r) return fail('这份答卷已被填写人撤回')
+    return { ok: true, status: R.status, r: { id: r._id, school: r.answers.school, score: r.score, tier: r.tier, contact: r.contact, research: r.consent.research,
+      channel: r.channel, updated: day(r.updatedAt), follow: { status: r.follow.status, log: r.follow.log.map(l => ({ ...l, t: day(l.t) })).reverse() },
+      rows: S.QS.map(q => ({ label: q.label, text: S.textOf(q, r.answers) })).filter(x => x.text) } }
+  },
+  async follow({ openid, id, status, note }) {
+    const r = await one(RESP, String(id))
+    if (!r) return fail('这份答卷已被填写人撤回')
+    if (!r.contact) return fail('填写人没有同意联系，不能跟进')
+    if (R.status.indexOf(status) < 0) return fail('状态无效')
+    const who = await one(ADMIN, openid)
+    const log = { t: Date.now(), by: who.name || '管理员', status, note: String(note || '').trim().slice(0, 300) }
+    await db.collection(RESP).doc(r._id).update({ data: { 'follow.status': status, 'follow.log': _.push(log) } })
+    return { ok: true }
+  },
+  // kind=lead：含校名和联系方式，供业务跟进；kind=research：只含同意用于研究的答卷，已去掉校名、联系方式和所有自由填写内容
+  async export({ kind }) {
+    const Excel = require('exceljs')
+    const wb = new Excel.Workbook(), rows = await all()
+    const add = (name, head, body) => {
+      const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }] })
+      ws.addRow(head).font = { bold: true }
+      body.forEach(b => ws.addRow(b))
+      ws.columns.forEach((c, i) => { c.width = Math.min(36, Math.max(10, String(head[i]).length * 2 + 2)) })
+      ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: head.length } }
+    }
+    let base
+    if (kind === 'research') {
+      base = bySchool(rows.filter(r => r.consent.research))
+      const qs = S.QS.filter(q => q.opts && q.id !== 'province')
+      const noOther = r => { const a = {}; Object.keys(r.answers).forEach(k => { if (!/_other$/.test(k)) a[k] = r.answers[k] }); return a }
+      // 编号按随机顺序生成，避免从提交先后推断学校
+      const mixed = base.map(r => [crypto.randomBytes(8).toString('hex'), r]).sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(x => x[1])
+      add('调研数据', ['编号', '地区'].concat(qs.map(q => q.label)), mixed.map((r, i) => ['S' + String(i + 1).padStart(3, '0'), S.regionOf(r.answers.province)].concat(qs.map(q => S.textOf(q, noOther(r))))))
+    } else {
+      base = bySchool(rows)
+      add('院校跟进', ['意向等级', '评分', '跟进状态', '最近跟进', '姓名', '部门和职务', '电话', '微信', '渠道', '更新时间'].concat(S.QS.map(q => q.label)),
+        rows.map(r => {
+          const l = r.follow.log[r.follow.log.length - 1], c = r.contact || {}
+          return [r.contact ? r.tier : '未同意联系', r.score, r.contact ? r.follow.status : '', l ? day(l.t) + ' ' + l.note : '', c.name || '', c.title || '', c.phone || '', c.wechat || '', r.channel, day(r.updatedAt)].concat(S.QS.map(q => S.textOf(q, r.answers)))
+        }))
+    }
+    const st = []
+    tally(base).filter(t => kind !== 'research' || t.id !== 'province').forEach(t => t.items.forEach(i => st.push([t.label, i.label, i.n, t.answered, i.n / t.answered])))
+    add('需求统计', ['题目', '选项', '学校数', '作答学校数', '占比'], st)
+    wb.getWorksheet('需求统计').getColumn(5).numFmt = '0.0%'
+    const base64 = Buffer.from(await wb.xlsx.writeBuffer()).toString('base64')
+    if (base64.length > 900e3) return fail('数据量过大，请在云开发控制台导出')
+    return { ok: true, base64, name: (kind === 'research' ? '调研数据_去标识' : '院校跟进表') + '_' + day(Date.now()).slice(0, 10) + '.xlsx' }
+  }
+}
+
+exports.main = async event => {
+  const openid = cloud.getWXContext().OPENID
+  if (!openid) return fail('请在微信中打开')
+  const p = { ...event, openid }, name = String(event.action)
+  try {
+    if (Object.prototype.hasOwnProperty.call(open, name)) return await open[name](p)
+    if (Object.prototype.hasOwnProperty.call(admin, name)) {
+      if (!(await one(ADMIN, openid))) return fail('没有管理权限')
+      return await admin[name](p)
+    }
+    return fail('未知操作')
+  } catch (e) {
+    console.error(name, e)
+    return fail('服务暂时不可用，请稍后再试')
+  }
+}
+
+},
+"/cloud/survey.js": function (module, exports, require, Page, App) {
+module.exports = require('/survey.js')
+},
+"/cloud/rules.js": function (module, exports, require, Page, App) {
+// 业务规则：截止时间和意向评分。分值是初始设定，跑过一轮后请按实际成交情况调整。
+module.exports = {
+  deadline: '', // 例：'2027-03-31T23:59:59+08:00'；留空表示不截止
+  score: { // 满分100
+    when: { h: 30, y: 20, l: 10, no: 0 },
+    support: { listed: 25, lead: 15, dept: 5, none: 0 },
+    budget: { d: 25, c: 20, b: 15, a: 8, tbd: 5 },
+    perNeed: 2,       // 每项需求加2分，最多10分
+    contactAgreed: 10
+  },
+  tierA: 65, tierB: 40,
+  status: ['待联系', '已联系', '方案中', '已报价', '已签约', '暂缓']
+}
+
+},
+"/pages/home/home.js": function (module, exports, require, Page, App) {
+const config = require('../../config.js')
+const api = require('../../api.js')
+const S = require('../../survey.js')
+Page({
+  data: { config, unfinished: api.unfinished, preview: !api.live, steps: S.STEPS.map((s, i) => ({ n: i + 1, title: s.title })).concat([{ n: S.STEPS.length + 1, title: '对接与授权' }]), draft: false, mine: null, closed: false, deadline: '' },
+  onLoad(o) {
+    // 渠道标记：链接带 ?c=xxx，或小程序码的 scene=xxx
+    const c = o.c || (o.scene ? decodeURIComponent(o.scene) : '')
+    if (c) wx.setStorageSync('channel', c)
+  },
+  onShow() {
+    this.setData({ draft: !!wx.getStorageSync('draft') })
+    api.call('mine').then(r => { if (r.ok) this.setData({ mine: r.mine, closed: r.closed, deadline: r.deadline }) })
+  },
+  start() {
+    if (this.data.closed) return
+    if (!this.data.draft && this.data.mine) {
+      const m = this.data.mine
+      wx.setStorageSync('draft', { step: 0, a: m.answers, contact: m.contact || {}, consent: { submit: false, contact: m.consent.contact, research: m.consent.research } })
+    }
+    wx.navigateTo({ url: '/pages/form/form' })
+  },
+  notice() { wx.navigateTo({ url: '/pages/notice/notice' }) },
+  admin() { wx.navigateTo({ url: '/pages/admin/admin' }) },
+  onShareAppMessage() {
+    const c = wx.getStorageSync('channel')
+    return { title: config.title + '：约8分钟，邀请贵校填写', path: '/pages/home/home' + (c ? '?c=' + encodeURIComponent(c) : '') }
+  }
+})
+
+},
+"/pages/form/form.js": function (module, exports, require, Page, App) {
+const config = require('../../config.js')
+const api = require('../../api.js')
+const S = require('../../survey.js')
+const N = S.STEPS.length
+Page({
+  data: { step: 0, total: N + 1, title: '', qs: [], last: false, contact: {}, consent: { submit: false, contact: false, research: false }, cerr: {}, busy: false, company: config.company, share: config.shareContactWithPartner, partner: config.partner },
+  onLoad() {
+    const d = wx.getStorageSync('draft') || {}
+    this.a = d.a || {}
+    this.setData({ step: Math.min(d.step || 0, N), contact: d.contact || {}, consent: Object.assign({}, this.data.consent, d.consent, { submit: false }) })
+    this.paint({})
+  },
+  // 把题库和答案合成页面要显示的内容
+  paint(errors) {
+    if (errors) this.errors = errors
+    const s = this.data.step, a = this.a
+    if (s >= N) return this.setData({ last: true, title: '对接与授权', qs: [] })
+    const qs = S.STEPS[s].qs.filter(q => S.visible(q, a)).map(q => {
+      const v = a[q.id], list = Array.isArray(v) ? v : v ? [v] : []
+      return {
+        id: q.id, type: q.type, label: q.label, req: !!q.req, max: q.max || -1, ph: q.ph || '', err: this.errors[q.id] || '',
+        hint: q.hint || (q.type === 'multi' ? (q.max ? '最多选' + q.max + '项' : '可多选') : ''),
+        value: q.type === 'picker' ? S.labelOf(q, v) : (v || ''), names: q.type === 'picker' ? q.opts.map(o => o[1]) : [],
+        index: q.type === 'picker' ? Math.max(0, q.opts.findIndex(o => o[0] === v)) : 0,
+        opts: q.type === 'picker' ? [] : (q.opts || []).map(o => ({ c: o[0], t: o[1], on: list.indexOf(o[0]) >= 0, no: q.type === 'rank' ? list.indexOf(o[0]) + 1 : 0 })),
+        other: list.indexOf('other') >= 0, otherText: a[q.id + '_other'] || ''
+      }
+    })
+    this.setData({ last: false, title: S.STEPS[s].title, qs })
+  },
+  save() {
+    wx.setStorageSync('draft', { step: this.data.step, a: this.a, contact: this.data.contact, consent: this.data.consent })
+  },
+  tap(e) {
+    const { id, c } = e.currentTarget.dataset, q = S.QS.filter(x => x.id === id)[0]
+    if (q.type === 'one') this.a[id] = c
+    else {
+      let v = (this.a[id] || []).slice()
+      if (v.indexOf(c) >= 0) v = v.filter(x => x !== c)
+      else if (q.solo === c) v = [c]
+      else {
+        if (q.solo) v = v.filter(x => x !== q.solo)
+        if (q.max && v.length >= q.max) return wx.showToast({ title: '最多选' + q.max + '项', icon: 'none' })
+        v.push(c)
+      }
+      this.a[id] = v
+    }
+    delete this.errors[id]
+    this.paint(); this.save()
+  },
+  // 输入时不重绘整页，避免光标跳动；只在需要清除报错时重绘一次
+  input(e) {
+    const id = e.currentTarget.dataset.id
+    this.a[id] = e.detail.value
+    if (this.errors[id]) { delete this.errors[id]; this.paint() }
+    this.save()
+  },
+  pick(e) {
+    const id = e.currentTarget.dataset.id, q = S.QS.filter(x => x.id === id)[0]
+    this.a[id] = q.opts[e.detail.value][0]
+    delete this.errors[id]
+    this.paint(); this.save()
+  },
+  contactInput(e) { this.data.contact[e.currentTarget.dataset.id] = e.detail.value; this.save() },
+  toggle(e) {
+    const k = e.currentTarget.dataset.id
+    this.setData({ ['consent.' + k]: !this.data.consent[k], cerr: {} })
+    // 不同意联系就不保留联系方式
+    if (k === 'contact' && !this.data.consent.contact) this.setData({ contact: {} })
+    this.save()
+  },
+  notice() { wx.navigateTo({ url: '/pages/notice/notice' }) },
+  go(step) {
+    this.setData({ step }); this.paint({}); this.save()
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 })
+  },
+  prev() { this.data.step ? this.go(this.data.step - 1) : wx.navigateBack() },
+  next() {
+    const r = S.clean(this.a, S.STEPS[this.data.step].qs), n = Object.keys(r.errors).length
+    if (n) {
+      this.paint(r.errors)
+      wx.showToast({ title: '还有' + n + '题没有完成', icon: 'none' })
+      return wx.pageScrollTo({ selector: '#q-' + S.STEPS[this.data.step].qs.filter(q => r.errors[q.id])[0].id, offsetTop: -20 })
+    }
+    this.go(this.data.step + 1)
+  },
+  submit() {
+    if (this.data.busy) return
+    const { consent, contact } = this.data
+    if (!consent.submit) return this.setData({ cerr: { submit: '请先阅读并勾选同意' } })
+    if (consent.contact) {
+      const c = S.cleanContact(contact)
+      if (Object.keys(c.errors).length) return this.setData({ cerr: c.errors })
+    }
+    const bad = S.STEPS.findIndex(s => Object.keys(S.clean(this.a, s.qs).errors).length)
+    if (bad >= 0) { this.go(bad); return this.next() }
+    if (api.live && api.unfinished) return wx.showModal({ title: '还不能提交', content: '请先在 config.js 里填好带【】的内容。', showCancel: false })
+    this.setData({ busy: true })
+    api.call('submit', { answers: this.a, contact: consent.contact ? contact : null, consent, channel: wx.getStorageSync('channel') || '' }).then(r => {
+      this.setData({ busy: false })
+      if (r.preview) return wx.showModal({ title: '预览模式', content: '填写检查已通过。连接云环境后，答卷才会保存。', showCancel: false })
+      if (!r.ok) return wx.showModal({ title: '没有提交成功', content: r.msg + '。答案还在，可以再试一次。', showCancel: false })
+      wx.removeStorageSync('draft')
+      wx.redirectTo({ url: '/pages/done/done' })
+    })
+  }
+})
+
+},
+"/pages/done/done.js": function (module, exports, require, Page, App) {
+const config = require('../../config.js')
+Page({
+  data: { config },
+  home() { wx.reLaunch({ url: '/pages/home/home' }) },
+  onShareAppMessage() {
+    const c = wx.getStorageSync('channel')
+    return { title: config.title + '：约8分钟，邀请贵校填写', path: '/pages/home/home' + (c ? '?c=' + encodeURIComponent(c) : '') }
+  }
+})
+
+},
+"/pages/notice/notice.js": function (module, exports, require, Page, App) {
+const config = require('../../config.js')
+const api = require('../../api.js')
+Page({
+  data: { config },
+  contract() { if (wx.openPrivacyContract) wx.openPrivacyContract({ fail: () => wx.showToast({ title: '暂时无法打开', icon: 'none' }) }) },
+  withdraw() {
+    wx.showModal({ title: '撤回并删除答卷', content: '答卷和联系方式会一起删除，不能恢复。', confirmText: '删除', success: m => {
+      if (!m.confirm) return
+      api.call('withdraw').then(r => {
+        if (r.ok) wx.removeStorageSync('draft')
+        wx.showToast({ title: r.ok ? '已删除' : r.msg, icon: 'none' })
+      })
+    } })
+  }
+})
+
+},
+"/pages/admin/admin.js": function (module, exports, require, Page, App) {
+const api = require('../../api.js')
+Page({
+  data: { state: 'load', msg: '', openid: '', tab: 'list', o: {}, list: [], tiers: ['全部意向', 'A', 'B', 'C', '未同意联系'], ti: 0, statuses: ['全部状态'], si: 0, kw: '', busy: false },
+  onShow() { this.load() },
+  onPullDownRefresh() { this.load().then(() => wx.stopPullDownRefresh()) },
+  load() {
+    return api.call('whoami').then(w => {
+      if (!w.ok) return this.setData({ state: 'msg', msg: w.msg })
+      if (!w.admin) return this.setData({ state: 'deny', openid: w.openid })
+      return api.call('overview').then(o => {
+        if (!o.ok) return this.setData({ state: 'msg', msg: o.msg })
+        this.rows = o.list; delete o.list
+        this.setData({ state: 'ok', o, statuses: ['全部状态'].concat(o.status) }); this.filter()
+      })
+    })
+  },
+  filter() {
+    const { tiers, ti, statuses, si, kw } = this.data
+    this.setData({ list: this.rows.filter(r => (!ti || (ti == 4 ? !r.can : r.can && r.tier === tiers[ti])) && (!si || (r.can && r.status === statuses[si])) && (!kw || r.school.indexOf(kw) >= 0 || r.province.indexOf(kw) >= 0)).sort((a, b) => b.can - a.can || b.score - a.score) })
+  },
+  tab(e) { this.setData({ tab: e.currentTarget.dataset.t }) },
+  tier(e) { this.setData({ ti: Number(e.detail.value) }); this.filter() },
+  status(e) { this.setData({ si: Number(e.detail.value) }); this.filter() },
+  kw(e) { this.setData({ kw: e.detail.value.trim() }); this.filter() },
+  copy() { wx.setClipboardData({ data: this.data.openid }) },
+  open(e) { wx.navigateTo({ url: '/pages/lead/lead?id=' + e.currentTarget.dataset.id }) },
+  exportFile(e) {
+    if (this.data.busy) return
+    this.setData({ busy: true })
+    api.call('export', { kind: e.currentTarget.dataset.k }).then(r => {
+      this.setData({ busy: false })
+      if (!r.ok) return wx.showModal({ title: '导出失败', content: r.msg, showCancel: false })
+      const filePath = wx.env.USER_DATA_PATH + '/' + r.name
+      wx.getFileSystemManager().writeFile({ filePath, data: r.base64, encoding: 'base64',
+        success: () => wx.openDocument({ filePath, fileType: 'xlsx', showMenu: true }),
+        fail: () => wx.showToast({ title: '文件保存失败', icon: 'none' }) })
+    })
+  }
+})
+
+},
+"/pages/lead/lead.js": function (module, exports, require, Page, App) {
+const api = require('../../api.js')
+Page({
+  data: { r: null, msg: '正在加载', status: [], si: 0, note: '', busy: false },
+  onLoad(o) { this.id = o.id; this.load() },
+  load() {
+    return api.call('detail', { id: this.id }).then(x => x.ok
+      ? this.setData({ r: x.r, status: x.status, si: x.status.indexOf(x.r.follow.status) })
+      : this.setData({ msg: x.msg }))
+  },
+  pick(e) { this.setData({ si: Number(e.detail.value) }) },
+  note(e) { this.setData({ note: e.detail.value }) },
+  call() { wx.makePhoneCall({ phoneNumber: this.data.r.contact.phone, fail() {} }) },
+  save() {
+    if (this.data.busy) return
+    this.setData({ busy: true })
+    api.call('follow', { id: this.id, status: this.data.status[this.data.si], note: this.data.note }).then(x => {
+      this.setData({ busy: false })
+      wx.showToast({ title: x.ok ? '已保存' : x.msg, icon: 'none' })
+      if (x.ok) { this.setData({ note: '' }); this.load() }
+    })
+  }
+})
+
+}
+};
+{
+const $ = id => document.getElementById(id);
+const copy = x => x === undefined ? x : JSON.parse(JSON.stringify(x));
+// 浏览器存储不可用时退回内存
+const mem = {};
+const store = {
+  get(k) { try { const v = localStorage.getItem('voc.' + k); if (v !== null) return JSON.parse(v) } catch (e) {} return copy(mem[k]) },
+  set(k, v) { mem[k] = copy(v); try { localStorage.setItem('voc.' + k, JSON.stringify(v)) } catch (e) {} },
+  del(k) { delete mem[k]; try { localStorage.removeItem('voc.' + k) } catch (e) {} }
+};
+
+// 模拟云数据库
+let DB = store.get('db') || {}, user = 'me';
+const table = n => DB[n] = DB[n] || {};
+const query = (n, f, o) => ({
+  where: g => query(n, g, o), orderBy: () => query(n, f, { ...o, sort: 1 }), skip: k => query(n, f, { ...o, k }), limit: l => query(n, f, { ...o, l }),
+  get: async () => { const r = Object.values(table(n)).filter(d => Object.keys(f).every(k => d[k] === f[k])); if (o.sort) r.sort((a, b) => a._id < b._id ? -1 : 1); return { data: copy(r.slice(o.k || 0, (o.k || 0) + (o.l || 100))) } }
+});
+const sdk = {
+  init() {}, getWXContext: () => ({ OPENID: user }),
+  database: () => ({
+    command: { set: v => ({ op: 'set', v }), push: v => ({ op: 'push', v }) },
+    collection: n => ({ ...query(n, {}, {}), doc: id => ({
+      set: async ({ data }) => { table(n)[id] = { ...copy(data), _id: id } },
+      remove: async () => { delete table(n)[id] },
+      update: async ({ data }) => { for (const k in data) { const v = data[k], p = k.split('.'), last = p.pop(), t = p.reduce((a, b) => a[b], table(n)[id]); if (v && v.op === 'push') t[last].push(copy(v.v)); else t[last] = copy(v && v.op === 'set' ? v.v : v) } }
+    }) })
+  })
+};
+const crypto = { createHash: () => { let s = ''; return { update(x) { s = x; return this }, digest: () => 'id_' + s } } };
+
+const loaded = {};
+function need(base) {
+  return r => {
+    if (r === 'wx-server-sdk') return sdk;
+    if (r === 'crypto') return crypto;
+    const o = r[0] === '/' ? [''] : base.split('/').slice(0, -1);
+    r.split('/').forEach(p => { if (p === '..') o.pop(); else if (p && p !== '.') o.push(p) });
+    const k = o.join('/');
+    if (!loaded[k]) { const m = loaded[k] = { exports: {} }; MODS[k](m, m.exports, need(k)) }
+    return loaded[k].exports;
+  };
+}
+const cloud = need('/x')('/cloud/index.js'), S = need('/x')('/survey.js');
+async function call(d) {
+  if (d.action === 'export') return { ok: false, msg: '网页测试版不能导出 Excel，小程序里可以导出' };
+  const r = await cloud.main(copy(d));
+  store.set('db', DB);
+  return copy(r);
+}
+// 虚构院校，只用来展示后台
+async function seed() {
+  if (Object.keys(DB).length) return;
+  table('admins').me = { _id: 'me', name: '测试人员' };
+  let x = 7; const rnd = n => (x = (x * 48271) % 2147483647) % n;
+  for (let i = 0; i < 18; i++) {
+    const a = {};
+    S.QS.forEach(q => {
+      if (q.type === 'text') a.school = '虚构职业学院' + String.fromCharCode(65 + i);
+      if (!q.opts) return;
+      const pool = q.opts.filter(o => o[0] !== 'other' && o[0] !== q.solo).map(o => o[0]);
+      if (q.type === 'multi' || q.type === 'rank') { const n = 1 + rnd(q.max || 4), v = []; while (v.length < n) { const c = pool[rnd(pool.length)]; if (!v.includes(c)) v.push(c) } a[q.id] = v } else a[q.id] = pool[rnd(pool.length)];
+    });
+    user = 's' + i; const c = i % 4 > 0;
+    await call({ action: 'submit', answers: a, contact: c ? { name: '虚构人员', title: '国际处', phone: '00000000000' } : null, consent: { submit: true, contact: c, research: i % 3 > 0 }, channel: 'demo' });
+  }
+  user = 'me';
+}
+
+let page, tpl, hist = [], timer;
+const go = (url, o) => { const [p, q] = url.split('?'); show(p, o || Object.fromEntries(new URLSearchParams(q || ''))) };
+const back = () => { const h = hist.pop(); if (h) show(h[0], h[1]) };
+const wx = window.wx = {
+  env: { USER_DATA_PATH: '' }, getStorageSync: k => { const v = store.get(k); return v === undefined ? '' : v }, setStorageSync: store.set, removeStorageSync: store.del,
+  navigateTo: o => { hist.push([page.p, page.o]); go(o.url) }, redirectTo: o => go(o.url), reLaunch: o => { hist = []; go(o.url) }, navigateBack: back,
+  pageScrollTo: o => { const e = o.selector && document.querySelector(o.selector); if (e) e.scrollIntoView({ block: 'center' }); else scrollTo(0, 0) },
+  showToast: o => { $('toast').textContent = o.title; $('toast').hidden = false; clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, 1800) },
+  showModal: o => {
+    const d = $('dlg'), no = d.querySelector('.no'), yes = d.querySelector('.yes');
+    d.querySelector('b').textContent = o.title; d.querySelector('p').textContent = o.content;
+    no.hidden = o.showCancel === false; yes.textContent = o.confirmText || '确定';
+    no.onclick = () => { d.close(); o.success && o.success({ confirm: false }) };
+    yes.onclick = () => { d.close(); o.success && o.success({ confirm: true }) };
+    d.showModal();
+  },
+  stopPullDownRefresh() {}, setClipboardData() {},
+  makePhoneCall: () => wx.showToast({ title: '测试版不拨打电话' }),
+  openPrivacyContract: () => wx.showToast({ title: '上线后由微信显示' }),
+  cloud: { init() {}, callFunction: async o => ({ result: await call(o.data) }) }
+};
+const Page = d => {
+  page = Object.assign({}, d); page.data = copy(d.data || {});
+  page.setData = function (o) { for (const k in o) { const p = k.split('.'), last = p.pop(); p.reduce((a, b) => a[b], this.data)[last] = copy(o[k]) } if (this === page) draw() };
+};
+const val = (e, s) => EXPR[e](new Proxy(s, { has: (t, k) => typeof k === 'string', get: (t, k) => t[k] }));
+const sub = (s, sc) => { const m = s.match(/^\{\{((?:(?!\}\})[^])*)\}\}$/); return m ? val(m[1], sc) : s.replace(/\{\{([^]*?)\}\}/g, (_, e) => { const v = val(e, sc); return v === undefined || v === null ? '' : v }) };
+function build(n, sc, out) {
+  let hit = false;
+  for (const c of n.childNodes) {
+    if (c.nodeType === 3) { const t = c.data.trim() ? sub(c.data, sc) : ''; if (t !== '' && t !== undefined) out.append(String(t)); continue }
+    if (c.nodeType !== 1) continue;
+    const at = k => c.getAttribute(k);
+    const one = s => {
+      if (c.hasAttribute('wx:if')) { hit = !!sub(at('wx:if'), s); if (!hit) return }
+      else if (c.hasAttribute('wx:elif')) { if (hit) return; hit = !!sub(at('wx:elif'), s); if (!hit) return }
+      else if (c.hasAttribute('wx:else')) { if (hit) return }
+      const e = document.createElement(c.tagName); let range;
+      for (const a of c.attributes) {
+        if (a.name.startsWith('wx:')) continue;
+        if (a.name.startsWith('bind')) {
+          const fn = page[a.value], self = page, fire = d => fn.call(self, { currentTarget: { dataset: { ...e.dataset } }, detail: d || {} });
+          if (a.name === 'bindtap') { e.onclick = () => fire(); e.setAttribute('role', 'button'); e.tabIndex = 0; e.onkeydown = k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); fire() } } }
+          else if (a.name === 'bindinput') e.oninput = () => fire({ value: e.value });
+          else e.pick = fire;
+          continue;
+        }
+        const v = sub(a.value, s);
+        if (a.name === 'value') e.value = v === undefined ? '' : v;
+        else if (a.name === 'range') range = v;
+        else if (a.name === 'open-type') e.onclick = () => wx.showToast({ title: '小程序里可直接转发' });
+        else if (a.name !== 'maxlength' || v >= 0) e.setAttribute(a.name, v);
+      }
+      if (e.placeholder) e.setAttribute('aria-label', e.placeholder);
+      build(c, s, e);
+      if (range) { const l = document.createElement('select'); l.setAttribute('aria-label', '选择'); const blank = e.textContent.trim() === '请选择'; if (blank) l.add(new Option('请选择', '')); range.forEach((o, i) => l.add(new Option(o, i))); if (!blank) l.selectedIndex = e.value; l.onchange = () => l.value !== '' && e.pick({ value: l.value }); e.append(l) }
+      out.append(e);
+    };
+    if (c.hasAttribute('wx:for')) (sub(at('wx:for'), sc) || []).forEach((it, index) => one({ ...sc, [at('wx:for-item') || 'item']: it, index }));
+    else one(sc);
+  }
+}
+function draw() {
+  if (!tpl) return;
+  const f = document.activeElement, id = f && f.dataset && f.dataset.id, c = f && f.dataset && f.dataset.c, pos = f && f.selectionStart, box = document.createElement('div');
+  build(tpl, page.data, box); $('app').replaceChildren(...box.childNodes);
+  if (id) { const e = [...$('app').querySelectorAll('[data-id]')].find(x => x.dataset.id === id && x.dataset.c === c && x.tagName === f.tagName); if (e) { e.focus({ preventScroll: true }); try { e.setSelectionRange(pos, pos) } catch (x) {} } }
+}
+function show(p, o) {
+  tpl = null; const n = p.split('/').pop();
+  MODS[p + '.js']({}, {}, need(p), Page); page.p = p; page.o = o;
+  $('pagecss').textContent = STYLE[n]; $('ttl').textContent = TITLE[n]; $('back').style.visibility = hist.length ? 'visible' : 'hidden';
+  tpl = $('t-' + n).content; scrollTo(0, 0);
+  if (page.onLoad) page.onLoad(o || {});
+  if (page.onShow) page.onShow();
+  draw();
+}
+$('back').onclick = back;
+seed().then(() => show('/pages/home/home', {}));
+}
+</script></body></html>
